@@ -139,17 +139,17 @@ body.light .top,body.light .bot{box-shadow:0 0 0 1px #d9dbe0 inset}
 body.light #tabs{background:#fffffff2;border-color:#dfe1e6}body.light #tabs button.sel{color:#111}body.light .list button,body.light .group label+label{border-color:#dfe1e6}
 body.light.saver{--bg:#000;--card:#000;--bar:#000;--text:#777;--digit:#6e2a22}
 body.mushaf{--bg:#000;background:#000;padding:0;overflow:hidden}body.light.mushaf{--bg:#efe9da;background:#efe9da}
-body.mushaf #vMushaf{position:fixed;inset:0;width:100%;padding:calc(env(safe-area-inset-top,0px) + 50px) 0 calc(env(safe-area-inset-bottom,0px) + 50px);gap:4px}
+body.mushaf #vMushaf{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100dvh;min-height:0;padding:calc(env(safe-area-inset-top,0px) + 42px) 0 calc(env(safe-area-inset-bottom,0px) + 58px);gap:4px;display:flex;flex-direction:column;overflow:hidden}
 body.mushaf #back{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;margin:0;z-index:3;background:none}
 body.mushaf #isle{display:none}
 body.bare #back,body.bare #mbar,body.bare #tabs{visibility:hidden}
-#book{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;transform:scaleX(-1);touch-action:none;user-select:none;-webkit-user-select:none}
+#book{flex:1 1 auto;min-height:0;min-width:0;width:100%;height:100%;display:flex;align-items:stretch;justify-content:center;transform:scaleX(-1);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 #book>div{height:100%;margin:auto}
 /* مصحف صفحة واحدة بإطار قريب من المصحف الورقي */
 .pg{position:relative;box-sizing:border-box;background:radial-gradient(ellipse at center,#fffdf5 0%,#f5eedc 100%);color:#211b16;overflow:hidden;border:5px double var(--mframe,#262626);box-shadow:inset 0 0 0 5px #ffffff22,inset 0 0 0 7px var(--mframe,#262626),0 8px 28px #0008}
 .pg:before{content:"❧";position:absolute;inset:8px;border:1px solid var(--mframe,#262626);color:var(--mframe,#262626);font:24px Georgia,serif;text-align:left;padding:1px 5px;pointer-events:none;z-index:2}
 .pg:after{content:"❧";position:absolute;right:13px;bottom:8px;color:var(--mframe,#262626);font:24px Georgia,serif;transform:rotate(180deg);pointer-events:none;z-index:2}
-.pg .in,.measure .in{transform:scaleX(-1);direction:rtl;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:27px 27px 25px}
+.pg .in,.measure .in{transform:scaleX(-1);direction:rtl;height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:clamp(14px,2.4vw,27px) clamp(14px,2.4vw,27px) clamp(14px,2.2vw,25px)}
 .pg header{font:12px system-ui;text-align:center;color:var(--mframe,#262626);padding:1px 0 8px;border-bottom:1px solid var(--mframe,#262626);margin-bottom:6px}
 .pg .txt{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .pg .txt>div{font-family:"Amiri Quran",Amiri,serif;line-height:2.35;text-align:justify;text-align-last:center}
@@ -172,6 +172,14 @@ body.light .pg{--mframe:#262626;background:radial-gradient(ellipse at center,#ff
 #howTo:not(:empty){display:block;margin-bottom:8px;font-size:14px;line-height:1.8}
 #install[hidden],body.mushaf #install,body.standby #install{display:none}
 .view{padding-bottom:140px}body.mushaf .view{padding-bottom:64px}
+
+/* قارئ المصحف: مساحة كاملة وثابتة عند تغيير السيم */
+body.mushaf #book>div{height:100%!important;max-width:100%;width:100%}
+body.mushaf .pg{height:100%;width:100%;border-width:4px}
+body.mushaf .pg .txt>div{overflow-wrap:normal}
+body.mushaf #mbar{flex:0 0 auto;margin:0;padding:2px 10px 0}
+body.mushaf #back{top:calc(env(safe-area-inset-top,0px) + 5px)}
+@supports not (height:100dvh){body.mushaf #vMushaf{height:100vh}}
 </style>
 </head>
 <body>
@@ -446,7 +454,7 @@ function build(){
   pages.forEach(d=>host.append(d));
   const w=$('book').clientWidth||360,h=$('book').clientHeight||600;
   // فرض وضع الصفحة المفردة حتى على التابلت بالعرض، مع الحفاظ على مقاس ورقي طولي.
-  const pageW=Math.max(260,Math.min(w*.94,h*.72));
+  const pageW=Math.max(260,Math.min(w*.985,h*1.65));
   host.style.width=pageW+'px';host.style.height=h+'px';host.style.margin='0 auto';
   const pf=new St.PageFlip(host,{width:pageW,height:h,size:'fixed',minWidth:pageW*.92,maxWidth:pageW,minHeight:h*.92,maxHeight:h,usePortrait:true,autoSize:false,maxShadowOpacity:.35,flippingTime:850,useMouseEvents:false,startPage:pg-1});
   pf.loadFromHTML(pages);book={pf,pages};
@@ -556,7 +564,7 @@ document.addEventListener('pointerdown',()=>{unlock();wake()},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
 $('lastPg').textContent='صفحة '+ar(pg);if(!load('preset',0)){[['05:00',0],['06:00',6],['07:00',4],['13:30',2],['16:00',3],['22:30',3]].forEach(([t,tone])=>{if(!alarms.some(a=>a.t===t))alarms.push({t,tone,on:false})});save('preset',1)}
 const light=matchMedia('(prefers-color-scheme: light)');
-const theme=()=>{const t=$('theme').value;document.body.classList.toggle('light',t==='light'||(t==='auto'&&!!light.matches))};
+const theme=()=>{const t=$('theme').value;document.body.classList.toggle('light',t==='light'||(t==='auto'&&!!light.matches));if(view==='vMushaf'){requestAnimationFrame(()=>build())}};
 $('theme').value=load('theme','dark');$('theme').onchange=()=>{save('theme',$('theme').value);theme()};light.addEventListener('change',theme);theme();
 setSaver(load('saver',false));drawAlarms();drawTasks();resetStudy();tick();setInterval(tick,500);
 setTimeout(()=>$('splash').remove(),3600);
@@ -579,6 +587,10 @@ if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='fi
 .extraView{display:none;position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg,#160b10);color:var(--fg,#f7eee3);padding:calc(env(safe-area-inset-top) + 18px) 16px 100px;direction:rtl}.extraView.active{display:block}.extraView h2{margin:8px 0 18px}.xcard{background:#ffffff0b;border:1px solid #9b805044;border-radius:18px;padding:15px;margin:10px 0}.xbtn{border:1px solid #9b8050;background:#34202a;color:inherit;border-radius:12px;padding:10px 14px;font:inherit;margin:4px}.xmuted{opacity:.7;font-size:.88em}.xgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.extraView input,.extraView select{max-width:100%;background:#21151a;color:inherit;border:1px solid #8b7254;border-radius:10px;padding:10px;font:inherit}.ztext{font-size:1.35rem;line-height:2.1}.xclock{font-size:clamp(64px,17vw,130px);font-variant-numeric:tabular-nums;text-align:center;margin:12vh 0 2vh}.xfield{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff18}.xfield label{flex:1}.xfield input{width:130px}.xclose{float:left}
 body.xlocked #extraOverlay{display:flex}#extraOverlay{display:none;position:fixed;inset:0;z-index:9999;background:#10070c;align-items:center;justify-content:center;padding:24px}#extraOverlay .xcard{width:min(340px,100%);text-align:center}
 @media(min-width:700px){.extraView{padding-left:max(24px,calc((100vw - 760px)/2));padding-right:max(24px,calc((100vw - 760px)/2))}}
+
+/* إزالة الإطار والزخارف الخارجية حول ورقة المصحف فقط، مع إبقاء الآيات وتنسيقها كما هو */
+.pg{border:0!important;box-shadow:none!important}
+.pg:before,.pg:after{content:none!important;display:none!important}
 </style>
 
 <div id="xMoreMenu" aria-hidden="true"><div class="xMoreSheet"><div class="xMoreHead"><b>خدمات مِحراب</b><button id="xMoreClose" class="xbtn">إغلاق</button></div><div class="xMoreGrid"><button data-x="xPrayer">🕌<span>مواقيت الصلاة</span></button><button data-x="xAzkar">📿<span>الأذكار</span></button><button data-x="xStandby">◷<span>ساعة الشحن</span></button><button data-x="xSettings">⚙<span>الإعدادات</span></button></div></div></div>
